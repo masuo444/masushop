@@ -24,7 +24,16 @@ export async function POST(request: Request) {
   // 自サイト以外から送られてきたものは数えない
   const origin = request.headers.get('origin')
   const host = request.headers.get('host')
-  if (origin && host && new URL(origin).host !== host) return noContent()
+  if (origin && host) {
+    // Origin: null（サンドボックスiframe等）や壊れた値で URL が例外を投げて 500 にならないようにする
+    let originHost = ''
+    try {
+      originHost = new URL(origin).host
+    } catch {
+      return noContent()
+    }
+    if (originHost !== host) return noContent()
+  }
 
   let body: unknown
   try {
